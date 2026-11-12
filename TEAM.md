@@ -11,3 +11,5 @@ Worth adding, because other deliverables depend on it:
 Hours log location and format. The course requires a log, and it’s the evidence for the contribution statements.
 A backup person for each subsystem, so the team copes if someone is absent.
 Definition of done: merged, tested, and documented.
+
+Names: Mariya Kulkina, Svetlana Khodos, Selvi Kesuma, Rui Wang
