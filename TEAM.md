@@ -13,3 +13,8 @@ A backup person for each subsystem, so the team copes if someone is absent.
 Definition of done: merged, tested, and documented.
 
 Names: Mariya Kulkina, Svetlana Khodos, Selvi Kesuma, Rui Wang
+
+Meeting notes, 12 Nov 2026
+Attendees: Svetlana Khodos, Selvi Kesuma, Rui Wang, Mariya Kulkina
+
+We chose the topic for the final project: a light-sensing self-adjusting solar panel. An ATmega328PB reads a light sensor and turns the solar panel toward the light with a servo motor, and a Raspberry Pi shows the data on an ePaper display. All hardware is our own.
