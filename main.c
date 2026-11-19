@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <avr/io.h>
 #include <avr/interrupt.h>
+#include <avr/sleep.h>
 
 #define THRESHOLD 512
 
@@ -21,6 +22,7 @@ int main(void) {
   OCR1A  = 3000;                                      // 1.5 ms pulse: stop
   TCCR1A = (1 << COM1A1) | (1 << WGM11);
   TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS11);
+  SMCR &= ~((1 << SM2) | (1 << SM1) | (1 << SM0));   // mode bits = 000 → Idle 
 
   ADCSRA |= (1 << ADSC); // starts conversion
 
@@ -36,6 +38,14 @@ int main(void) {
       }
       ADCSRA |= (1 << ADSC); // starts conversion
     }
+    cli();                       // disable interrupts while checking the flag
+    if (adc_ready == 0) {        // nothing to do -> sleep
+      SMCR |= (1 << SE);         // allow sleep
+      sei();                     // enable interrupts
+      sleep_cpu();               // sleep
+      SMCR &= ~(1 << SE);        // woke up: disallow sleep again
+    }
+    sei(); 
   }
 
   return 0;
