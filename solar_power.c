@@ -2,7 +2,7 @@
 // LM358 output -> A0
 // Voltage divider middle point -> A1
 
-const float VREF = 5.0;      // Arduino 5V
+const float VREF = 3.3      // Arduino 5V
 const float GAIN = 48.0;     // 1 + 47k/1k
 const float R_SHUNT = 1.0;   // ohms
 
