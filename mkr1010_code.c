@@ -78,7 +78,7 @@ void readATmega() {
 	while (Serial1.available()) {
 
 		char c = Serial1.read();
-
+		Serial.write(c);
 		if (c == '\n') {
 
 			receivedValue.trim();
@@ -111,17 +111,32 @@ void readATmega() {
 // Measure solar panel voltage and current
 void readSolarPanel() {
 
-	// Current measurement through LM358
-	float ampVolts = analogRead(A0) * VREF / 1023.0;
+    int rawA0 = analogRead(A0);
+    int rawA1 = analogRead(A1);
 
-	currentmA = ampVolts / GAIN / R_SHUNT * 1000.0;
+    float ampVolts = rawA0 * VREF / 1023.0;
 
-	// Voltage measurement through voltage divider
-	panelVolts = analogRead(A1) * VREF / 1023.0
-							* VOLTAGE_RATIO;
+    currentmA = ampVolts / GAIN / R_SHUNT * 1000.0;
 
-	// Calculate power
-	powermW = panelVolts * currentmA;
+    panelVolts = rawA1 * VREF / 1023.0
+                 * VOLTAGE_RATIO;
+
+    powermW = panelVolts * currentmA;
+
+    Serial.print("Raw A0: ");
+    Serial.print(rawA0);
+
+    Serial.print(" | Raw A1: ");
+    Serial.print(rawA1);
+
+    Serial.print(" | Current: ");
+    Serial.print(currentmA);
+
+    Serial.print(" | Voltage: ");
+    Serial.print(panelVolts);
+
+    Serial.print(" | Power: ");
+    Serial.println(powermW);
 }
 
 // Combine all measurements into JSON

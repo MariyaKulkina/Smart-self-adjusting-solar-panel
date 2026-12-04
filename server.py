@@ -1,5 +1,6 @@
+from flask import Flask, request, jsonify, render_template
 
-from flask import Flask, request, jsonify
+#start server in PWS by CD to \\wsl.localhost\Ubuntu\home\selvi\doc\lab2026\CPS_Project and python server.py
 
 app = Flask(__name__)
 
@@ -9,7 +10,7 @@ MAX_READINGS = 20
 
 @app.route("/", methods=["GET"])
 def home():
-    return "OK"
+    return render_template("index.html")
 
 
 @app.route("/data", methods=["POST"])

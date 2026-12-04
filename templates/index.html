@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Solar Panel Monitor</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 30px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Solar Panel Monitor</h1>
+    <p id="status">Waiting for data...</p>
+
+    <div class="dashboard">
+
+        <div class="panel">
+            <h2>Light: <span id="light">--</span></h2>
+            <canvas id="lightChart"></canvas>
+        </div>
+
+        <div class="panel">
+            <h2>Voltage: <span id="voltage">--</span> V</h2>
+            <canvas id="voltageChart"></canvas>
+        </div>
+
+        <div class="panel">
+            <h2>Current: <span id="current">--</span> mA</h2>
+            <canvas id="currentChart"></canvas>
+        </div>
+
+        <div class="panel">
+            <h2>Power: <span id="power">--</span> mW</h2>
+            <canvas id="powerChart"></canvas>
+        </div>
+
+    </div>
+
+    <script>
+
+        // Create a reusable line chart
+        function createChart(id, label, colour) {
+            return new Chart(document.getElementById(id), {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: label,
+                        data: [],
+                        borderColor: colour,
+                        tension: 0,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Sample"
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create four independent charts
+        const lightChart = createChart(
+            "lightChart", "Light ADC", "orange"
+        );
+
+        const voltageChart = createChart(
+            "voltageChart", "Voltage (V)", "blue"
+        );
+
+        const currentChart = createChart(
+            "currentChart", "Current (mA)", "purple"
+        );
+
+        const powerChart = createChart(
+            "powerChart", "Power (mW)", "green"
+        );
+
+        // Replace a chart's existing data
+        function updateChart(chart, labels, values) {
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = values;
+            chart.update("none");
+        }
+
+        // Retrieve measurement history from Flask
+        async function updateDashboard() {
+
+            try {
+                const response = await fetch("/data", {
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+
+                const readings = await response.json();
+
+                if (readings.length === 0) {
+                    return;
+                }
+
+                // Index 0 contains the newest reading
+                const latest = readings[0];
+
+                document.getElementById("light").textContent =
+                    latest.light;
+
+                document.getElementById("voltage").textContent =
+                    latest.voltage.toFixed(2);
+
+                document.getElementById("current").textContent =
+                    latest.current.toFixed(2);
+
+                document.getElementById("power").textContent =
+                    latest.power.toFixed(2);
+
+                // Display oldest to newest on the graphs
+                const history = readings.slice().reverse();
+
+                const labels = history.map((reading, index) =>
+                    index + 1
+                );
+
+                updateChart(
+                    lightChart,
+                    labels,
+                    history.map(r => r.light)
+                );
+
+                updateChart(
+                    voltageChart,
+                    labels,
+                    history.map(r => r.voltage)
+                );
+
+                updateChart(
+                    currentChart,
+                    labels,
+                    history.map(r => r.current)
+                );
+
+                updateChart(
+                    powerChart,
+                    labels,
+                    history.map(r => r.power)
+                );
+
+                document.getElementById("status").textContent =
+                    "Last fetched: " + new Date().toLocaleTimeString();
+
+            } catch (error) {
+                document.getElementById("status").textContent =
+                    "Server connection error";
+
+                console.error(error);
+            }
+        }
+
+        // Fetch data immediately
+        updateDashboard();
+
+        // Fetch again every 1000 ms
+        setInterval(updateDashboard, 1000);
+
+    </script>
+
+</body>
+</html>
