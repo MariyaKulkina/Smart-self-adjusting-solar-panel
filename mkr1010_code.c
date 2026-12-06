@@ -2,8 +2,8 @@
 #include <WiFiNINA.h>
 
 // Wi-Fi configuration
-const char* ssid = "LAPTOP-7PI3DBLQ4279";
-const char* password = "23k?577V";
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
 
 const char* server = "192.168.137.1";
 const int port = 5000;
