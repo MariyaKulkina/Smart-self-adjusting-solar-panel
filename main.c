@@ -9,7 +9,7 @@
 #define TH_HIGH 700   // filtered value above this -> stop (bright enough)
 #define TH_LOW  650   // filtered value below this -> spin (dark)
 
-#define SEARCH_TIMEOUT 6000  // 6000  x 20 ms = 30 s of searching without light -> FAULT
+#define SEARCH_TIMEOUT 6000  // 6000  x 20 ms = 120 s of searching without light -> FAULT
 #define RETRY_TICKS    3000  // 3000 x 20 ms = 60 s in FAULT before searching again
 
 #define LOG_RAW 0     // 1 = send "raw,filtered" for every sample (for plots); 0 = send filtered only (for MKR)
