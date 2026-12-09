@@ -1,5 +1,9 @@
 # Light-Sensing Self-Adjusting Solar Panel
  
+<p align="center">
+  <img src="logo.svg" alt="Solar tracker logo" width="160">
+</p> 
+
 A cyber-physical system that turns a small solar panel towards the light.
 An ATmega328PB reads a light sensor, filters the readings and drives a servo motor that rotates the panel. The new position changes the light on the sensor, which closes the control loop.
 An Arduino MKR WiFi 1010 receives the data over UART, measures the panel's voltage and current, and sends everything over Wi-Fi to a Flask server with a web dashboard.
